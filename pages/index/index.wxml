@@ -1,0 +1,197 @@
+<view class="page">
+  <!-- 顶部 Hero 区（品牌 + 标题 + 图标） -->
+  <view class="hero-card">
+    <view class="hero-sheen"></view>
+
+    <!-- 左列：文本区 -->
+    <view class="hero-content hero-text">
+      <view class="hero-header">
+        <view class="hero-brand-block">
+          <text class="brand-main">HEARTBYTE</text>
+          <view class="brand-split"></view>
+          <text class="brand-author">by W.DW</text>
+        </view>
+      </view>
+
+      <view class="hero-body">
+        <view class="hero-textual">
+          <view class="hero-title one-line">心跳节律预测计算器</view>
+          <view class="hero-subtitle">{{heroSubtitle}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 右列：图标区（不遮挡标题） -->
+    <view class="hero-icon-wrap">
+      <image class="hero-icon" src="{{heroIcon}}" mode="aspectFit" style="transform: scale({{pulseScale}});"></image>
+    </view>
+  </view>
+
+  <!-- 输入卡片 -->
+  <view class="card input-card">
+    <view class="input-header">
+      <view class="input-title-stack">
+        <text class="section-title input-title-text">患者输入</text>
+      </view>
+    </view>
+
+    <text class="section-desc input-desc">填写下方字段并点击预测按钮以生成机械时相窗口。</text>
+
+    <view class="input-grid">
+      <!-- 性别 -->
+      <view class="field">
+        <view class="field-header">
+          <text class="field-name">性别</text>
+          <text class="field-hint">Sex</text>
+        </view>
+        <picker class="picker" mode="selector" range="{{sexOptions}}" range-key="label" value="{{sexIndex}}" bindchange="handleSexChange">
+          <view class="picker-display">
+            <text class="picker-value-text">{{sexOptions[sexIndex].label}}</text>
+            <view class="picker-arrow"></view>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 年龄 -->
+      <view class="field">
+        <view class="field-header">
+          <text class="field-name">年龄</text>
+          <text class="field-hint">Years</text>
+        </view>
+        <view class="field-control">
+          <input class="input" type="number" value="{{age}}" data-field="age" bindinput="handleInput" />
+          <text class="field-unit">岁</text>
+        </view>
+      </view>
+
+      <!-- HRmax -->
+      <view class="field">
+        <view class="field-header">
+          <text class="field-name">最大心率</text>
+          <text class="field-hint">HRmax</text>
+        </view>
+        <view class="field-control">
+          <input class="input" type="number" value="{{hrMax}}" data-field="hrMax" bindinput="handleInput" />
+          <text class="field-unit">bpm</text>
+        </view>
+      </view>
+
+      <!-- HRmin -->
+      <view class="field">
+        <view class="field-header">
+          <text class="field-name">最小心率</text>
+          <text class="field-hint">HRmin</text>
+        </view>
+        <view class="field-control">
+          <input class="input" type="number" value="{{hrMin}}" data-field="hrMin" bindinput="handleInput" />
+          <text class="field-unit">bpm</text>
+        </view>
+      </view>
+
+      <!-- HRavg (optional) -->
+      <view class="field">
+        <view class="field-header">
+          <text class="field-name">平均心率</text>
+          <text class="field-hint optional">Optional</text>
+        </view>
+        <view class="field-control">
+          <input class="input" type="number" placeholder="" value="{{hrAvg}}" data-field="hrAvg" bindinput="handleInput" />
+          <text wx:if="{{!hrAvg}}" class="optional-placeholder">可选</text>
+          <view class="field-unit">bpm</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="input-actions">
+      <button class="primary-btn" bindtap="handlePredict">预测</button>
+      <text class="form-hint">所有时间均以毫秒表示。</text>
+    </view>
+  </view>
+
+  <!-- 结果区 -->
+  <view class="results-section" wx:if="{{results}}">
+    <!-- 重叠 + 时间轴 融合卡片 -->
+    <view class="card timeline-card">
+      <view class="timeline-heading">
+        <text class="section-title">预测结果</text>
+        <button class="timeline-export-btn" bindtap="handleExport">导出图表</button>
+      </view>
+
+      <!-- 顶部：重叠信息 -->
+      <view class="timeline-overlap-details">
+        <!-- IVCT 重叠 -->
+        <view class="overlap-detail-item">
+          <view class="card-header">
+            <view class="soft-pill" style="color: {{results.ivctOverlapSection.pill.color}}; background: {{results.ivctOverlapSection.pill.bgColor}};">
+              {{results.ivctOverlapSection.pill.label}}
+            </view>
+          </view>
+          <view class="kv-list">
+            <view class="kv-row" wx:for="{{results.ivctOverlapSection.items}}" wx:key="label" wx:for-item="row">
+              <text class="kv-label">{{row.label}}</text>
+              <text class="kv-value">{{row.value}}</text>
+            </view>
+          </view>
+        </view>
+        <!-- IVRT 重叠 -->
+        <view class="overlap-detail-item">
+          <view class="card-header">
+            <view class="soft-pill" style="color: {{results.ivrtOverlapSection.pill.color}}; background: {{results.ivrtOverlapSection.pill.bgColor}};">
+              {{results.ivrtOverlapSection.pill.label}}
+            </view>
+          </view>
+          <view class="kv-list">
+            <view class="kv-row" wx:for="{{results.ivrtOverlapSection.items}}" wx:key="label" wx:for-item="row">
+              <text class="kv-label">{{row.label}}</text>
+              <text class="kv-value">{{row.value}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部：图表 -->
+      <scroll-view scroll-x="true" class="timeline-scroll" enable-flex="true">
+        <view class="timeline-chart">
+          <canvas
+            class="timeline-canvas"
+            id="timelineCanvas"
+            type="2d"
+            style="width: {{canvasDisplayWidth}}px; height: {{canvasHeight}}px;"
+          ></canvas>
+        </view>
+      </scroll-view>
+
+      <text class="timeline-note">提示：结果仅作研究/教学参考，临床决策需结合实测。</text>
+    </view>
+
+    <!-- HR 卡片 -->
+    <block wx:for="{{results.hrSections}}" wx:key="key" wx:for-item="section">
+      <view class="card metric-card">
+        <view class="card-header">
+          <text class="section-title">{{section.title}}</text>
+          <view class="soft-pill" data-tone="{{section.key}}">{{section.bpmLabel}}</view>
+        </view>
+        <view class="kv-list">
+          <view class="kv-row" wx:for="{{section.items}}" wx:key="label" wx:for-item="row">
+            <text class="kv-label">{{row.label}}</text>
+            <text class="kv-value">{{row.value}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 术语说明（可折叠） -->
+    <view class="card glossary-card">
+      <view class="glossary-header" bindtap="toggleGlossary">
+        <text class="section-title">术语速览</text>
+        <text class="glossary-toggle">{{glossaryOpen ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{glossaryOpen}}">
+        <view class="glossary-row" wx:for="{{glossary}}" wx:key="term">
+          <text class="glossary-term">{{item.term}}</text>
+          <text class="glossary-desc">{{item.description}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
